@@ -1,3 +1,5 @@
+<!-- Do not edit; generated file. -->
+
 # rustfmt [![tests](https://github.com/rust-lang/rustfmt/actions/workflows/test.yml/badge.svg?event=push)](https://github.com/rust-lang/rustfmt/actions/workflows/test.yml?query=branch%3Amain) [![crates.io](https://img.shields.io/crates/v/rustfmt-nightly.svg)](https://crates.io/crates/rustfmt-nightly)
 
 A tool for formatting Rust code according to style guidelines.
@@ -70,7 +72,6 @@ because in the future Rustfmt might work on code where it currently does not):
 * Bugs in Rustfmt (like any software, Rustfmt has bugs, we do not consider bug
   fixes to break our stability guarantees).
 
-
 ## Running
 
 You can run Rustfmt by just typing `rustfmt filename` if you used `cargo
@@ -116,8 +117,6 @@ In other modes, Rustfmt will exit with `1` if there was some error during
 formatting (for example a parsing or internal error) and `0` if formatting
 completed without error (whether or not changes were made).
 
-
-
 ## Running Rustfmt from your editor
 
 * [Vim](https://github.com/rust-lang/rust.vim#formatting-with-rustfmt)
@@ -126,7 +125,6 @@ completed without error (whether or not changes were made).
 * [Atom](atom.md)
 * [Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
 * [IntelliJ or CLion](intellij.md)
-
 
 ## Checking style on a CI server
 
@@ -159,7 +157,6 @@ for more info.
 
 To run rustfmt after this, use `cargo run --locked --bin rustfmt -- filename`. See the
 notes above on running rustfmt.
-
 
 ## Configuring Rustfmt
 

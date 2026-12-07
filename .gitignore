@@ -24,3 +24,17 @@ tests/cargo-fmt/**/target
 .idea/
 .vscode/
 *~
+/target/
+**/*.rmeta
+cov/
+/report/
+/metrics/
+/mutants.out/
+/mutants.out.old/
+**/*.bk
+Cargo.lock
+*.swp
+*.swo
+Thumbs.db
+.envrc
+.direnv/
