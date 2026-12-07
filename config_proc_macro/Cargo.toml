@@ -21,6 +21,7 @@ serde = { workspace = true }
 
 [features]
 default = []
+# Set RUSTFMT_DEBUG_CONFIG_MACROS=1 to print formatted config macro expansions.
 debug-with-rustfmt = []
 
 [lints.clippy]

@@ -877,7 +877,7 @@ impl MacroArgParser {
                 ) => {
                     break;
                 }
-                TokenTree::Token(ref t, _) => {
+                TokenTree::Token(t, _) => {
                     buffer.push_str(&pprust::token_to_string(t));
                 }
                 _ => return None,

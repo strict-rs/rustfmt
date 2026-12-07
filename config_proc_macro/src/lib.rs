@@ -19,7 +19,7 @@ pub fn config_type(_args: TokenStream, input: TokenStream) -> TokenStream {
     let output = config_type::define_config_type(&input);
 
     #[cfg(feature = "debug-with-rustfmt")]
-    {
+    if option_env!("RUSTFMT_DEBUG_CONFIG_MACROS") == Some("1") {
         utils::debug_with_rustfmt(&output);
     }
 
