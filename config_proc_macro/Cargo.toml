@@ -1,11 +1,12 @@
 [package]
 name = "rustfmt-config_proc_macro"
 version = "0.3.0"
-edition = "2021"
+edition = { workspace = true }
 description = "A collection of procedural macros for rustfmt"
 license = { workspace = true }
 categories = ["development-tools::procedural-macro-helpers"]
 repository = "https://github.com/rust-lang/rustfmt"
+rust-version = { workspace = true }
 
 [lib]
 proc-macro = true

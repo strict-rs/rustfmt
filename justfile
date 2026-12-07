@@ -209,3 +209,7 @@ cross *args:
 # Print the installed template command help.
 help:
     template help
+
+# Run a consumer-registered extension command.
+x *args:
+    cargo stask x --from "{{invocation_directory()}}" {{args}}
