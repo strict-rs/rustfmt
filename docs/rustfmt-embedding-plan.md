@@ -6,7 +6,7 @@ Add `crates/rustfmt-embed` to the fork’s `upgrade` workspace. The embedding ho
 
 - Expose `rustfmt_embed::cargo_fmt(request, io) -> Result<CargoFmtOutcome, CargoFmtError>`. The request accepts an explicit invocation directory, optional manifest path, and the arguments following `cargo fmt`, including the `--` separator. Route the supplied manifest through the existing argument parser so duplicate manifests are diagnosed.
 - Accept caller-owned stdout and stderr writers and explicit terminal capabilities. Distinguish informational output, completed formatting or emission, clean checks, and checks that found differences. Preserve native failure causes and previous edition results.
-- Use direct Rust linkage. Build the embedding host with the matching `nightly-2026-11-18`, `rustc-dev`, and `llvm-tools`. The executable needs the matching `rustc_driver` runtime library.
+- Use direct Rust linkage. Build the embedding host with the nightly pinned in `rust-toolchain.toml`, with `rustc-dev` and `llvm-tools`. The executable needs the matching `rustc_driver` runtime library.
 
 ## Implementation
 
