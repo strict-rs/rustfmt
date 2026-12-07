@@ -1,6 +1,7 @@
 // High level formatting functions.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::io::{self, Write};
 use std::ops::Range;
 use std::time::{Duration, Instant};
@@ -41,7 +42,7 @@ impl<'b, T: Write + 'b> Session<'b, T> {
             if self.config.disable_all_formatting() {
                 // When the input is from stdin, echo back the input.
                 return match input {
-                    Input::Text(ref buf) => echo_back_stdin(buf),
+                    Input::Text(ref buf) => self.echo_back_stdin(buf),
                     _ => Ok(FormatReport::new()),
                 };
             }
@@ -92,13 +93,6 @@ fn should_skip_module<T: FormatHandler>(
     false
 }
 
-fn echo_back_stdin(input: &str) -> Result<FormatReport, ErrorKind> {
-    if let Err(e) = io::stdout().write_all(input.as_bytes()) {
-        return Err(From::from(e));
-    }
-    Ok(FormatReport::new())
-}
-
 // Format an entire crate (or subset of the module tree).
 fn format_project<T: FormatHandler>(
     input: Input,
@@ -125,9 +119,9 @@ fn format_project<T: FormatHandler>(
         // Surface parse error via Session (errors are merged there from report)
         Err(e) => {
             let forbid_verbose = input_is_stdin || e != ParserError::ParsePanicError;
-            should_emit_verbose(forbid_verbose, config, || {
-                eprintln!("The Rust parser panicked");
-            });
+            if !forbid_verbose && config.verbose() == Verbosity::Verbose {
+                crate::diagnostics::warning!("The Rust parser panicked");
+            }
             report.add_parsing_error();
             return Ok(report);
         }
@@ -154,20 +148,25 @@ fn format_project<T: FormatHandler>(
 
     for (path, module) in files {
         if input_is_stdin && contains_skip(module.attrs()) {
-            return echo_back_stdin(context.psess.snippet_provider(module.span).entire_snippet());
+            let snippet = context.psess.snippet_provider(module.span);
+            return context.handler.echo_back_stdin(snippet.entire_snippet());
         }
-        should_emit_verbose(input_is_stdin, config, || println!("Formatting {}", path));
+        if !input_is_stdin && config.verbose() == Verbosity::Verbose {
+            context
+                .handler
+                .write_output(format_args!("Formatting {path}\n"))?;
+        }
         context.format_file(path, &module, is_macro_def)?;
     }
     timer = timer.done_formatting();
 
-    should_emit_verbose(input_is_stdin, config, || {
-        println!(
-            "Spent {0:.3} secs in the parsing phase, and {1:.3} secs in the formatting phase",
+    if !input_is_stdin && config.verbose() == Verbosity::Verbose {
+        context.handler.write_output(format_args!(
+            "Spent {0:.3} secs in the parsing phase, and {1:.3} secs in the formatting phase\n",
             timer.get_parse_time(),
             timer.get_format_time(),
-        )
-    });
+        ))?;
+    }
 
     Ok(context.report)
 }
@@ -271,6 +270,13 @@ impl<'a, T: FormatHandler + 'a> FormatContext<'a, T> {
 
 // Handle the results of formatting.
 trait FormatHandler {
+    fn write_output(&mut self, message: fmt::Arguments<'_>) -> io::Result<()>;
+
+    fn echo_back_stdin(&mut self, input: &str) -> Result<FormatReport, ErrorKind> {
+        self.write_output(format_args!("{input}"))?;
+        Ok(FormatReport::new())
+    }
+
     fn handle_formatted_file(
         &mut self,
         psess: &ParseSess,
@@ -281,6 +287,13 @@ trait FormatHandler {
 }
 
 impl<'b, T: Write + 'b> FormatHandler for Session<'b, T> {
+    fn write_output(&mut self, message: fmt::Arguments<'_>) -> io::Result<()> {
+        match self.out.as_deref_mut() {
+            Some(output) => output.write_fmt(message),
+            None => Ok(()),
+        }
+    }
+
     // Called for each formatted file.
     fn handle_formatted_file(
         &mut self,
@@ -313,6 +326,7 @@ impl<'b, T: Write + 'b> FormatHandler for Session<'b, T> {
     }
 }
 
+#[derive(Debug)]
 pub(crate) struct FormattingError {
     pub(crate) line: usize,
     pub(crate) kind: ErrorKind,
@@ -643,15 +657,6 @@ impl<'a> FormatLines<'a> {
     }
 }
 
-fn should_emit_verbose<F>(forbid_verbose_output: bool, config: &Config, f: F)
-where
-    F: Fn(),
-{
-    if config.verbose() == Verbosity::Verbose && !forbid_verbose_output {
-        f();
-    }
-}
-
 #[cfg(test)]
 mod test {
     use std::path::PathBuf;
@@ -668,7 +673,7 @@ mod test {
         let mut text = String::new();
         text.push_str("fn main() {\n");
         text.push_str("    println!(\"hello world!\"); \n"); // Note the space before the '\n'
-        text.push_str("}");
+        text.push('}');
 
         let report = FormatReport::new();
         let name = FileName::Real(PathBuf::from("internal_error_test.rs"));

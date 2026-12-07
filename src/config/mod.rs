@@ -252,14 +252,16 @@ fn check_semver_version(range_requirement: &str, actual: &str) -> bool {
     let version_req = match semver::VersionReq::parse(range_requirement) {
         Ok(r) => r,
         Err(e) => {
-            eprintln!("Error: failed to parse required version {range_requirement:?}: {e}");
+            crate::diagnostics::warning!(
+                "Error: failed to parse required version {range_requirement:?}: {e}"
+            );
             return false;
         }
     };
     let actual_version = match semver::Version::parse(actual) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("Error: failed to parse current version {actual:?}: {e}");
+            crate::diagnostics::warning!("Error: failed to parse current version {actual:?}: {e}");
             return false;
         }
     };
@@ -297,9 +299,10 @@ impl Config {
             let version = env!("CARGO_PKG_VERSION");
             let required_version = self.required_version();
             if !check_semver_version(&required_version, version) {
-                eprintln!(
+                crate::diagnostics::warning!(
                     "Error: rustfmt version ({}) doesn't match the required version ({})",
-                    version, required_version
+                    version,
+                    required_version
                 );
                 return false;
             }
@@ -386,7 +389,7 @@ impl Config {
         match parsed.try_into::<PartialConfig>() {
             Ok(parsed_config) => {
                 if !err.is_empty() {
-                    eprint!("{err}");
+                    crate::diagnostics::write(format_args!("{err}"));
                 }
                 let dir = file_path.parent().ok_or_else(|| {
                     format!("failed to get parent directory for {}", file_path.display())
@@ -459,9 +462,17 @@ pub fn load_config<O: CliOptions>(
     file_path: Option<&Path>,
     options: Option<O>,
 ) -> Result<(Config, Option<PathBuf>), Error> {
+    load_config_in(Path::new("."), file_path, options)
+}
+
+pub(crate) fn load_config_in<O: CliOptions>(
+    invocation_dir: &Path,
+    file_path: Option<&Path>,
+    options: Option<O>,
+) -> Result<(Config, Option<PathBuf>), Error> {
     let (over_ride, edition, style_edition, version) = match options {
         Some(ref opts) => (
-            config_path(opts)?,
+            config_path(invocation_dir, opts)?,
             opts.edition(),
             opts.style_edition(),
             opts.version(),
@@ -517,27 +528,24 @@ fn get_toml_path(dir: &Path) -> Result<Option<PathBuf>, Error> {
     Ok(None)
 }
 
-fn config_path(options: &dyn CliOptions) -> Result<Option<PathBuf>, Error> {
-    let config_path_not_found = |path: &str| -> Result<Option<PathBuf>, Error> {
-        Err(Error::new(
+fn config_path(invocation_dir: &Path, options: &dyn CliOptions) -> Result<Option<PathBuf>, Error> {
+    let Some(argument) = options.config_path() else {
+        return Ok(None);
+    };
+    let path = invocation_dir.join(argument);
+    if !path.exists() {
+        return Err(Error::new(
             ErrorKind::NotFound,
             format!(
                 "Error: unable to find a config file for the given path: `{}`",
-                path
+                argument.display()
             ),
-        ))
-    };
-
-    // Read the config_path and convert to parent dir if a file is provided.
-    // If a config file cannot be found from the given path, return error.
-    match options.config_path() {
-        Some(path) if !path.exists() => config_path_not_found(path.to_str().unwrap()),
-        Some(path) if path.is_dir() => resolve_project_file(path),
-        Some(path) => Ok(Some(
-            // Canonicalize only after checking above that the `path.exists()`.
-            path.canonicalize()?,
-        )),
-        None => Ok(None),
+        ));
+    }
+    if path.is_dir() {
+        resolve_project_file(&path)
+    } else {
+        path.canonicalize().map(Some)
     }
 }
 
@@ -1486,11 +1494,7 @@ make_backup = false
             let current_version = get_current_version();
 
             for minor in current_version.minor..0 {
-                let version = format!(
-                    "^{}.{}.0\"",
-                    current_version.major.to_string(),
-                    minor.to_string()
-                );
+                let version = format!("^{}.{}.0\"", current_version.major, minor);
                 let toml = format!(r#"required_version="{version}"#);
                 let config = Config::from_toml(&toml, Path::new("./rustfmt.toml")).unwrap();
 

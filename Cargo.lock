@@ -722,6 +722,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustfmt-embed"
+version = "1.12.0"
+dependencies = [
+ "rustfmt-nightly",
+ "strict-test-support",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "rustfmt-nightly"
 version = "1.12.0"
 dependencies = [
@@ -740,9 +750,11 @@ dependencies = [
  "itertools",
  "regex",
  "rustfmt-config_proc_macro",
+ "rustfmt-embed",
  "semver",
  "serde",
  "serde_json",
+ "strict-test-support",
  "tempfile",
  "term",
  "thiserror",

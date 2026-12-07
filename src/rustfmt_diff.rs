@@ -3,7 +3,9 @@ use std::fmt;
 use std::io;
 use std::io::Write;
 
-use crate::config::{Color, Config, Verbosity};
+#[cfg(test)]
+use crate::config::Color;
+use crate::config::{Config, Verbosity};
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum DiffLine {
@@ -141,10 +143,12 @@ impl std::str::FromStr for ModifiedLines {
 
 // This struct handles writing output to stdout and abstracts away the logic
 // of printing in color, if it's possible in the executing environment.
+#[cfg(test)]
 pub(crate) struct OutputWriter {
     terminal: Option<Box<dyn term::Terminal<Output = io::Stdout>>>,
 }
 
+#[cfg(test)]
 impl OutputWriter {
     // Create a new OutputWriter instance based on the caller's preference
     // for colorized output and the capabilities of the terminal.
@@ -245,38 +249,60 @@ pub(crate) fn make_diff(expected: &str, actual: &str, context_size: usize) -> Ve
     results
 }
 
+#[cfg(test)]
 pub(crate) fn print_diff<F>(diff: Vec<Mismatch>, get_section_title: F, config: &Config)
 where
     F: Fn(u32) -> String,
 {
-    let color = config.color();
+    let mut writer = OutputWriter::new(config.color());
+    let _: Result<(), std::convert::Infallible> =
+        render_diff(diff, get_section_title, config, |line, color| {
+            writer.writeln(line, color);
+            Ok(())
+        });
+}
+
+pub(crate) fn write_diff(
+    output: &mut dyn Write,
+    diff: Vec<Mismatch>,
+    get_section_title: impl Fn(u32) -> String,
+    config: &Config,
+) -> io::Result<()> {
+    let colored = config.color().use_colored_tty() && crate::diagnostics::stdout_color();
+    render_diff(diff, get_section_title, config, |line, color| match color {
+        Some(term::color::GREEN) if colored => writeln!(output, "\x1b[32m{line}\x1b[0m"),
+        Some(term::color::RED) if colored => writeln!(output, "\x1b[31m{line}\x1b[0m"),
+        _ => writeln!(output, "{line}"),
+    })
+}
+
+fn render_diff<E>(
+    diff: Vec<Mismatch>,
+    get_section_title: impl Fn(u32) -> String,
+    config: &Config,
+    mut write_line: impl FnMut(&str, Option<term::color::Color>) -> Result<(), E>,
+) -> Result<(), E> {
     let line_terminator = if config.verbose() == Verbosity::Verbose {
         "⏎"
     } else {
         ""
     };
-
-    let mut writer = OutputWriter::new(color);
-
     for mismatch in diff {
-        let title = get_section_title(mismatch.line_number_orig);
-        writer.writeln(&title, None);
-
+        write_line(&get_section_title(mismatch.line_number_orig), None)?;
         for line in mismatch.lines {
             match line {
-                DiffLine::Context(ref str) => {
-                    writer.writeln(&format!(" {str}{line_terminator}"), None)
-                }
-                DiffLine::Expected(ref str) => writer.writeln(
+                DiffLine::Context(str) => write_line(&format!(" {str}{line_terminator}"), None)?,
+                DiffLine::Expected(str) => write_line(
                     &format!("+{str}{line_terminator}"),
                     Some(term::color::GREEN),
-                ),
-                DiffLine::Resulting(ref str) => {
-                    writer.writeln(&format!("-{str}{line_terminator}"), Some(term::color::RED))
+                )?,
+                DiffLine::Resulting(str) => {
+                    write_line(&format!("-{str}{line_terminator}"), Some(term::color::RED))?
                 }
             }
         }
     }
+    Ok(())
 }
 
 #[cfg(test)]

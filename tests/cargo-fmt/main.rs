@@ -1,9 +1,16 @@
 // Integration tests for cargo-fmt.
 
+#![feature(rustc_private)]
+
 use indoc::panicdoc;
+use rustfmt_embed::{CargoFmtIo, CargoFmtOutcome, CargoFmtRequest, cargo_fmt as linked_cargo_fmt};
 use std::env;
+use std::ffi::OsString;
+use std::io;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Output};
+use strict_test_support::{PredicateFailure, ensure_that};
+use thiserror::Error;
 
 use rustfmt_config_proc_macro::rustfmt_only_ci_test;
 
@@ -253,4 +260,70 @@ fn cargo_fmt_no_at_path_when_args_fit() {
         stdout.contains(&expected_rustfmt_args),
         "expected stdout to contain {expected_rustfmt_args}\nstdout={stdout}\nstderr={stderr}"
     );
+}
+
+#[derive(Debug)]
+struct ParityObservation {
+    cli: Output,
+    linked: Result<CargoFmtOutcome, rustfmt_embed::CargoFmtError>,
+    stdout: Vec<u8>,
+    stderr: Vec<u8>,
+}
+
+#[derive(Debug, Error)]
+enum ParityError {
+    #[error(transparent)]
+    Io(#[from] io::Error),
+    #[error(transparent)]
+    Behavior(#[from] Box<PredicateFailure<ParityObservation>>),
+}
+
+#[test]
+fn embedded_check_matches_standalone_output_and_status() -> Result<(), ParityError> {
+    let directory =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cargo-fmt/source/at_path_arg");
+    let args = [
+        OsString::from("--check"),
+        OsString::from("--"),
+        OsString::from("--color"),
+        OsString::from("never"),
+    ];
+    let cli = Command::new(env!("CARGO_BIN_EXE_cargo-fmt"))
+        .current_dir(&directory)
+        .env("RUSTFMT", env!("CARGO_BIN_EXE_rustfmt"))
+        .args(&args)
+        .output()?;
+    let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
+    let linked = linked_cargo_fmt(
+        CargoFmtRequest {
+            invocation_dir: &directory,
+            manifest_path: None,
+            args: &args,
+        },
+        CargoFmtIo {
+            stdout: &mut stdout,
+            stderr: &mut stderr,
+            stdout_color: false,
+            stderr_color: false,
+        },
+    );
+    ensure_that(
+        ParityObservation {
+            cli,
+            linked,
+            stdout,
+            stderr,
+        },
+        "dirty check status and streams agree on the same Cargo targets",
+        |observation| {
+            observation.cli.status.code() == Some(1)
+                && matches!(observation.linked, Ok(CargoFmtOutcome::NeedsFormatting(_)))
+                && !observation.stdout.is_empty()
+                && observation.stdout == observation.cli.stdout
+                && observation.stderr == observation.cli.stderr
+        },
+    )
+    .map(drop)
+    .map_err(Box::new)?;
+    Ok(())
 }

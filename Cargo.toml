@@ -66,6 +66,8 @@ tempfile = { workspace = true }
 [dev-dependencies]
 indoc = { workspace = true }
 insta = { workspace = true }
+rustfmt-embed.workspace = true
+strict-test-support.workspace = true
 
 # Rustc dependencies are loaded from the sysroot, Cargo doesn't know about them.
 
@@ -88,7 +90,7 @@ to_string_in_format_args = "deny"
 unconditional_recursion = "deny"
 
 [workspace]
-members = ["./", "config_proc_macro", "stask"]
+members = ["./", "config_proc_macro", "crates/rustfmt-embed", "stask"]
 resolver = "3"
 
 [workspace.package]
@@ -119,6 +121,8 @@ proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1.0"
 regex = "1.13"
 rustfmt-config_proc_macro = { version = "0.3", path = "config_proc_macro" }
+rustfmt-embed = { version = "1.12.0", path = "crates/rustfmt-embed" }
+rustfmt-nightly = { version = "1.12.0", path = "." }
 semver = "1.0.28"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1"

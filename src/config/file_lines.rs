@@ -2,7 +2,7 @@
 
 use itertools::Itertools;
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{cmp, fmt, iter, str};
 
@@ -309,10 +309,16 @@ impl str::FromStr for FileLines {
     type Err = FileLinesError;
 
     fn from_str(s: &str) -> Result<FileLines, Self::Err> {
+        Self::parse_in(Path::new("."), s)
+    }
+}
+
+impl FileLines {
+    pub(crate) fn parse_in(directory: &Path, s: &str) -> Result<Self, FileLinesError> {
         let v: Vec<JsonSpan> = json::from_str(s).map_err(FileLinesError::Json)?;
         let mut m = HashMap::new();
         for js in v {
-            let (s, r) = JsonSpan::into_tuple(js)?;
+            let (s, r) = js.into_tuple(directory)?;
             m.entry(s).or_insert_with(Vec::new).push(r);
         }
         Ok(FileLines::from_ranges(m))
@@ -327,10 +333,14 @@ pub struct JsonSpan {
 }
 
 impl JsonSpan {
-    fn into_tuple(self) -> Result<(FileName, Range), FileLinesError> {
+    fn into_tuple(self, directory: &Path) -> Result<(FileName, Range), FileLinesError> {
         let (lo, hi) = self.range;
-        let canonical = canonicalize_path_string(&self.file)
-            .ok_or(FileLinesError::CannotCanonicalize(self.file))?;
+        let file = match self.file {
+            FileName::Real(path) => FileName::Real(directory.join(path)),
+            FileName::Stdin => FileName::Stdin,
+        };
+        let canonical =
+            canonicalize_path_string(&file).ok_or(FileLinesError::CannotCanonicalize(file))?;
         Ok((canonical, Range::new(lo, hi)))
     }
 }

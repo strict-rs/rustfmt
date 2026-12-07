@@ -1,6 +1,6 @@
 use super::*;
 use crate::config::Config;
-use crate::rustfmt_diff::{make_diff, print_diff};
+use crate::rustfmt_diff::{make_diff, write_diff};
 
 pub(crate) struct DiffEmitter {
     config: Config,
@@ -30,11 +30,12 @@ impl Emitter for DiffEmitter {
             if self.config.print_misformatted_file_names() {
                 writeln!(output, "{filename}")?;
             } else {
-                print_diff(
+                write_diff(
+                    output,
                     mismatch,
                     |line_num| format!("Diff in {}:{}:", filename, line_num),
                     &self.config,
-                );
+                )?;
             }
         } else if original_text != formatted_text {
             // This occurs when the only difference between the original and formatted values

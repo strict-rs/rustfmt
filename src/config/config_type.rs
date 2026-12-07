@@ -396,12 +396,19 @@ macro_rules! create_config {
 
             #[allow(unreachable_pub)]
             pub fn print_docs(out: &mut dyn Write, include_unstable: bool) {
+                Self::write_docs(out, include_unstable).expect("writing configuration help");
+            }
+
+            pub(crate) fn write_docs(
+                out: &mut dyn Write,
+                include_unstable: bool,
+            ) -> std::io::Result<()> {
                 let style_edition = StyleEdition::Edition2015;
                 use std::cmp;
                 let max = 0;
                 $( let max = cmp::max(max, stringify!($i).len()+1); )+
                 let space_str = " ".repeat(max);
-                writeln!(out, "Configuration Options:").unwrap();
+                writeln!(out, "Configuration Options:")?;
                 $(
                     if $stb || include_unstable {
                         let name_raw = stringify!($i);
@@ -425,14 +432,15 @@ macro_rules! create_config {
                                     name_out,
                                     <<$ty as StyleEditionDefault>::ConfigType>::doc_hint(),
                                     default_str,
-                                    if !$stb { " (unstable)" } else { "" }).unwrap();
+                                    if !$stb { " (unstable)" } else { "" })?;
                             $(
-                                writeln!(out, "{}{}", space_str, $dstring).unwrap();
+                                writeln!(out, "{}{}", space_str, $dstring)?;
                             )+
-                            writeln!(out).unwrap();
+                            writeln!(out)?;
                         }
                     }
                 )+
+                Ok(())
             }
 
             fn set_width_heuristics(&mut self, heuristics: WidthHeuristics) {
@@ -447,7 +455,7 @@ macro_rules! create_config {
                         return heuristic_value;
                     }
                     if override_value > max_width {
-                        eprintln!(
+                        $crate::diagnostics::warning!(
                             "`{0}` cannot have a value that exceeds `max_width`. \
                             `{0}` will be set to the same value as `max_width`",
                             config_key,
@@ -538,7 +546,7 @@ macro_rules! create_config {
 
             fn set_merge_imports(&mut self) {
                 if self.was_set().merge_imports() {
-                    eprintln!(
+                    $crate::diagnostics::warning!(
                         "Warning: the `merge_imports` option is deprecated. \
                         Use `imports_granularity=\"Crate\"` instead"
                     );
@@ -554,7 +562,7 @@ macro_rules! create_config {
 
             fn set_fn_args_layout(&mut self) {
                 if self.was_set().fn_args_layout() {
-                    eprintln!(
+                    $crate::diagnostics::warning!(
                         "Warning: the `fn_args_layout` option is deprecated. \
                         Use `fn_params_layout`. instead"
                     );
@@ -566,7 +574,7 @@ macro_rules! create_config {
 
             fn set_hide_parse_errors(&mut self) {
                 if self.was_set().hide_parse_errors() {
-                    eprintln!(
+                    $crate::diagnostics::warning!(
                         "Warning: the `hide_parse_errors` option is deprecated. \
                         Use `show_parse_errors` instead"
                     );
@@ -581,7 +589,7 @@ macro_rules! create_config {
                     return;
                 }
 
-                eprintln!(
+                $crate::diagnostics::warning!(
                     "Warning: the `version` option is deprecated. \
                     Use `style_edition=\"{0}\"` instead.",
                     match self.version.2 {
@@ -591,7 +599,7 @@ macro_rules! create_config {
                 );
 
                 if self.was_set().style_edition() || self.was_set_cli().style_edition() {
-                    eprintln!(
+                    $crate::diagnostics::warning!(
                         "Warning: the deprecated `version` option was \
                         used in conjunction with the `style_edition` \
                         option which takes precedence. \
@@ -638,7 +646,7 @@ where
     match (nightly, option_stable, variant_stable) {
         // Stable with an unstable option
         (false, false, _) => {
-            eprintln!(
+            crate::diagnostics::warning!(
                 "Warning: can't set `{option_name} = {option_value:?}`, unstable features are only \
                        available in nightly channel."
             );
@@ -646,7 +654,7 @@ where
         }
         // Stable with a stable option, but an unstable variant
         (false, true, false) => {
-            eprintln!(
+            crate::diagnostics::warning!(
                 "Warning: can't set `{option_name} = {option_value:?}`, unstable variants are only \
                        available in nightly channel."
             );

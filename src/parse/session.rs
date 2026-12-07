@@ -101,8 +101,11 @@ fn default_dcx(
 
     let emitter: Box<DynEmitter> = if show_parse_errors {
         Box::new(
-            AnnotateSnippetEmitter::new(stderr_destination(emit_color))
-                .sm(Some(source_map.clone())),
+            AnnotateSnippetEmitter::new(
+                crate::diagnostics::parser_destination(color.use_colored_tty())
+                    .unwrap_or_else(|| stderr_destination(emit_color)),
+            )
+            .sm(Some(source_map.clone())),
         )
     } else {
         Box::new(SilentEmitter)

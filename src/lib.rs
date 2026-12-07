@@ -63,11 +63,14 @@ macro_rules! static_regex {
 }
 
 mod attr;
+pub mod cargo_fmt;
 mod chains;
 mod closures;
 mod comment;
 pub(crate) mod config;
 mod coverage;
+mod diagnostics;
+pub mod driver;
 mod emitter;
 mod expr;
 mod format_report_formatter;
@@ -187,7 +190,7 @@ impl FormattedSnippet {
 /// Reports on any issues that occurred during a run of Rustfmt.
 ///
 /// Can be reported to the user using the `Display` impl on [`FormatReportFormatter`].
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct FormatReport {
     // Maps stringified file paths to their associated formatting errors.
     internal: Rc<RefCell<(FormatErrorMap, ReportedErrors)>>,
@@ -458,12 +461,23 @@ pub struct Session<'b, T: Write> {
 }
 
 impl<'b, T: Write + 'b> Session<'b, T> {
-    pub fn new(config: Config, mut out: Option<&'b mut T>) -> Session<'b, T> {
-        let emitter = create_emitter(&config);
+    pub fn new(config: Config, out: Option<&'b mut T>) -> Session<'b, T> {
+        let mut session = Self::with_emitter(config, out);
+        let _ = session.emit_header();
+        session
+    }
 
-        if let Some(ref mut out) = out {
-            let _ = emitter.emit_header(out);
+    fn try_new(config: Config, out: &'b mut T) -> io::Result<Self> {
+        let mut session = Self::with_emitter(config, Some(out));
+        if let Err(error) = session.emit_header() {
+            session.out.take();
+            return Err(error);
         }
+        Ok(session)
+    }
+
+    fn with_emitter(config: Config, out: Option<&'b mut T>) -> Self {
+        let emitter = create_emitter(&config);
 
         Session {
             config,
@@ -471,6 +485,20 @@ impl<'b, T: Write + 'b> Session<'b, T> {
             emitter,
             errors: ReportedErrors::default(),
             source_file: SourceFile::new(),
+        }
+    }
+
+    fn emit_header(&mut self) -> io::Result<()> {
+        match self.out.as_deref_mut() {
+            Some(output) => self.emitter.emit_header(output),
+            None => Ok(()),
+        }
+    }
+
+    fn finish(mut self) -> io::Result<()> {
+        match self.out.take() {
+            Some(output) => self.emitter.emit_footer(output),
+            None => Ok(()),
         }
     }
 
