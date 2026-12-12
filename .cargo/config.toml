@@ -14,9 +14,9 @@ term.verbose = false
 term.color   = "auto"
 
 # Repository-specific extensions live in the `stask` crate. `cargo stask x`
-# expands to `cargo run --package stask --quiet -- x`; standard workflows use
+# selects the independent runner by manifest path. Standard workflows use
 # the installed `template` binary instead.
-alias.stask   = ["run", "--package", "stask", "--quiet", "--"]
+alias.stask   = ["run", "--manifest-path", "stask/Cargo.toml", "--target-dir", "target", "--quiet", "--"]
 
 # Shared compiler flags for every workspace compilation.
 build.rustflags = ["--cfg=tokio_unstable"]
@@ -29,3 +29,6 @@ build.rustflags = ["--cfg=tokio_unstable"]
 # `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`.
 [registry]
 global-min-publish-age = "7 days"
+
+[registries.strict]
+min-publish-age = "0 days"

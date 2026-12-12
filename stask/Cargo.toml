@@ -1,6 +1,6 @@
 [package]
 name         = "stask"
-version      = "1.12.0"
+version      = "1.12.1"
 edition      = "2024"
 authors      = ["Takumi Shimada <hello@takumi.earth>"]
 repository   = "https://github.com/strict-rs/rustfmt"
@@ -20,14 +20,16 @@ name = "stask"
 path = "src/main.rs"
 
 [dependencies]
-template-core = { version = "0.6", path = "../../template-rs/crates/template-core" }
-template-stask = { version = "0.6", path = "../../template-rs/crates/template-stask" }
+template-core = { version = "0.6.2", registry = "strict" }
+template-stask = { version = "0.6.2", registry = "strict" }
 
 [dev-dependencies]
-strict-test-support = { version = "0.2", path = "../../strict-standard-rs/crates/strict-test-support" }
+strict-test-support = { version = "0.2", registry = "strict" }
 
 [workspace]
 resolver = "3"
 
 [patch.crates-io]
-proc-macro2 = { version = "1", path = "../../strict-proc-macro" }
+proc-macro2 = { version = "=1.0.108", registry = "strict" }
+quote = { version = "=1.0.48", registry = "strict" }
+syn = { version = "=3.0.11", registry = "strict" }
