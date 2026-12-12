@@ -7,7 +7,6 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use rustfmt_embed::{CargoFmtError, CargoFmtIo, CargoFmtOutcome, CargoFmtRequest, cargo_fmt};
-use strict_test_support::{PredicateFailure, ensure_that};
 use tempfile::TempDir;
 use thiserror::Error;
 
@@ -18,8 +17,28 @@ const CLEAN: &str = "pub fn value() -> u8 {\n    3\n}\n";
 enum TestError<T: Debug> {
     #[error(transparent)]
     Fixture(#[from] io::Error),
-    #[error(transparent)]
-    Predicate(#[from] Box<PredicateFailure<T>>),
+    #[error("{context}: {observed:?}")]
+    Behavior {
+        context: &'static str,
+        observed: Box<T>,
+    },
+}
+
+impl<T: Debug> TestError<T> {
+    fn check(
+        observed: T,
+        context: &'static str,
+        matches: impl FnOnce(&T) -> bool,
+    ) -> Result<(), Self> {
+        if matches(&observed) {
+            Ok(())
+        } else {
+            Err(Self::Behavior {
+                context,
+                observed: Box::new(observed),
+            })
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -120,7 +139,7 @@ fn member_package_and_recursive_selection() -> Result<(), TestError<WorkspaceObs
         None,
         &["--all", "--check", "--message-format", "short"],
     );
-    ensure_that(
+    TestError::check(
         (
             member,
             selected,
@@ -146,9 +165,6 @@ fn member_package_and_recursive_selection() -> Result<(), TestError<WorkspaceObs
                 && external == DIRTY
         },
     )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
 }
 
 type DirectoryObservation = (
@@ -179,7 +195,7 @@ fn writes_use_the_explicit_directory_and_config() -> Result<(), TestError<Direct
         &["--", "@args"],
     );
     let clean = invoke(first.path(), None, &["--check"]);
-    ensure_that(
+    TestError::check(
         (
             first_run,
             second_run,
@@ -200,16 +216,13 @@ fn writes_use_the_explicit_directory_and_config() -> Result<(), TestError<Direct
                 && before == after
         },
     )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
 }
 
 #[test]
 fn information_and_argument_failures_do_not_need_a_manifest()
 -> Result<(), TestError<[Invocation; 4]>> {
     let temp = TempDir::new()?;
-    ensure_that(
+    TestError::check(
         [
             invoke(temp.path(), None, &["--help"]),
             invoke(temp.path(), None, &["--version"]),
@@ -230,9 +243,6 @@ fn information_and_argument_failures_do_not_need_a_manifest()
                 && matches!(duplicate.outcome, Err(CargoFmtError::Prepare(_)))
         },
     )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
 }
 
 struct FailingWriter;
@@ -274,7 +284,7 @@ fn json_preserves_files_and_exposes_footer_failure() -> Result<(), TestError<Out
             stderr_color: false,
         },
     );
-    ensure_that(
+    TestError::check(
         (missing, json, failed, fs::read_to_string(file)?),
         "JSON is finalized on success and a failed footer retains the completed input report",
         |(missing, json, failed, content)| {
@@ -297,9 +307,6 @@ fn json_preserves_files_and_exposes_footer_failure() -> Result<(), TestError<Out
                 && content == CLEAN
         },
     )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
 }
 
 type PartialObservation = (Invocation, String, String);
@@ -313,7 +320,7 @@ fn parser_failure_retains_earlier_edition_results() -> Result<(), TestError<Part
         temp.path().join("Cargo.toml"),
         "[workspace]\nresolver = \"3\"\nmembers = [\"good\", \"bad\"]\n",
     )?;
-    ensure_that(
+    TestError::check(
         (
             invoke(temp.path(), None, &[]),
             fs::read_to_string(good)?,
@@ -340,7 +347,4 @@ fn parser_failure_retains_earlier_edition_results() -> Result<(), TestError<Part
                 && edition_results
         },
     )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
 }

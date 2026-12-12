@@ -1,15 +1,15 @@
 [package]
 name         = "stask"
-version      .workspace = true
-edition      .workspace = true
-authors      .workspace = true
-repository   .workspace = true
-publish      .workspace = true
-readme       .workspace = true
+version      = "1.12.0"
+edition      = "2024"
+authors      = ["Takumi Shimada <hello@takumi.earth>"]
+repository   = "https://github.com/strict-rs/rustfmt"
+publish      = false
+readme       = "../README.md"
 description  = "Repository-specific `x` extension runner for the installed `template` workflow."
 default-run  = "stask"
-license .workspace = true
-rust-version = { workspace = true }
+license      = "Apache-2.0 OR MIT"
+rust-version = "1.100.1"
 
 [lib]
 name = "stask"
@@ -20,8 +20,14 @@ name = "stask"
 path = "src/main.rs"
 
 [dependencies]
-template-core.workspace  = true
-template-stask.workspace = true
+template-core = { version = "0.6", path = "../../template-rs/crates/template-core" }
+template-stask = { version = "0.6", path = "../../template-rs/crates/template-stask" }
 
 [dev-dependencies]
-strict-test-support.workspace = true
+strict-test-support = { version = "0.2", path = "../../strict-standard-rs/crates/strict-test-support" }
+
+[workspace]
+resolver = "3"
+
+[patch.crates-io]
+proc-macro2 = { version = "1", path = "../../strict-proc-macro" }

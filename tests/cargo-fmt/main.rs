@@ -9,7 +9,6 @@ use std::ffi::OsString;
 use std::io;
 use std::path::Path;
 use std::process::{Command, Output};
-use strict_test_support::{PredicateFailure, ensure_that};
 use thiserror::Error;
 
 use rustfmt_config_proc_macro::rustfmt_only_ci_test;
@@ -270,12 +269,22 @@ struct ParityObservation {
     stderr: Vec<u8>,
 }
 
+impl ParityObservation {
+    fn agrees_on_dirty_check(&self) -> bool {
+        self.cli.status.code() == Some(1)
+            && matches!(self.linked, Ok(CargoFmtOutcome::NeedsFormatting(_)))
+            && !self.stdout.is_empty()
+            && self.stdout == self.cli.stdout
+            && self.stderr == self.cli.stderr
+    }
+}
+
 #[derive(Debug, Error)]
 enum ParityError {
     #[error(transparent)]
     Io(#[from] io::Error),
-    #[error(transparent)]
-    Behavior(#[from] Box<PredicateFailure<ParityObservation>>),
+    #[error("dirty check status and streams differed for the same Cargo targets: {0:?}")]
+    Behavior(Box<ParityObservation>),
 }
 
 #[test]
@@ -307,23 +316,15 @@ fn embedded_check_matches_standalone_output_and_status() -> Result<(), ParityErr
             stderr_color: false,
         },
     );
-    ensure_that(
-        ParityObservation {
-            cli,
-            linked,
-            stdout,
-            stderr,
-        },
-        "dirty check status and streams agree on the same Cargo targets",
-        |observation| {
-            observation.cli.status.code() == Some(1)
-                && matches!(observation.linked, Ok(CargoFmtOutcome::NeedsFormatting(_)))
-                && !observation.stdout.is_empty()
-                && observation.stdout == observation.cli.stdout
-                && observation.stderr == observation.cli.stderr
-        },
-    )
-    .map(drop)
-    .map_err(Box::new)?;
-    Ok(())
+    let observation = ParityObservation {
+        cli,
+        linked,
+        stdout,
+        stderr,
+    };
+    if observation.agrees_on_dirty_check() {
+        Ok(())
+    } else {
+        Err(ParityError::Behavior(Box::new(observation)))
+    }
 }

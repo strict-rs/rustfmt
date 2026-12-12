@@ -67,7 +67,6 @@ tempfile = { workspace = true }
 indoc = { workspace = true }
 insta = { workspace = true }
 rustfmt-embed.workspace = true
-strict-test-support.workspace = true
 
 # Rustc dependencies are loaded from the sysroot, Cargo doesn't know about them.
 
@@ -90,7 +89,7 @@ to_string_in_format_args = "deny"
 unconditional_recursion = "deny"
 
 [workspace]
-members = ["./", "config_proc_macro", "crates/rustfmt-embed", "stask"]
+members = ["./", "config_proc_macro", "crates/rustfmt-embed"]
 resolver = "3"
 
 [workspace.package]
@@ -98,9 +97,7 @@ license = "Apache-2.0 OR MIT"
 repository = "https://github.com/strict-rs/rustfmt"
 version = "1.12.0"
 edition = "2024"
-authors = ["Takumi Shimada <hello@takumi.earth>"]
 publish = false
-readme = "README.md"
 rust-version = "1.100.1"
 
 [workspace.dependencies]
@@ -124,12 +121,12 @@ rustfmt-config_proc_macro = { version = "0.3", path = "config_proc_macro" }
 rustfmt-embed = { version = "1.12.0", path = "crates/rustfmt-embed" }
 rustfmt-nightly = { version = "1.12.0", path = "." }
 semver = "1.0.28"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1"
 syn = { version = "3", default-features = false, features = ["full", "parsing", "proc-macro", "printing"] }
 tempfile = "3.27.0"
 term = "1.2"
-thiserror = { branch = "strict", git = "https://github.com/strict-rs/strict-thiserror.git", version = "2.1.0" }
+thiserror = "2.0.21"
 toml = "1.2"
 tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
@@ -137,19 +134,6 @@ tracing-tree = "0.4.1"
 unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
 unicode-segmentation = "1.13"
 unicode-width = "0.2"
-# Panic-free test vocabulary, consumed as an external git crate, tracking the
-# crate's main branch. The version requirement (kept in sync with the crate's own
-# version) keeps it off cargo-deny's wildcard ban; `Cargo.lock` records the
-# resolved commit, refreshed by `just update`.
-strict-test-support = { version = "0.1.1", git = "https://github.com/earthlings-dev/strict-test-support-rs.git", branch = "main"}
-# Generic extension capabilities and the consumer-compiled `x` registry.
-template-core = { version = "0.5.0", git = "https://github.com/earthlings-dev/template-rs.git", branch = "main"}
-template-stask = { version = "0.5.0", git = "https://github.com/earthlings-dev/template-rs.git", branch = "main"}
-
-[patch.crates-io]
-thiserror = { version = "2.1.0", git = "https://github.com/strict-rs/strict-thiserror.git", branch = "strict" }
-thiserror-impl = { version = "2.1.0", git = "https://github.com/strict-rs/strict-thiserror.git", branch = "strict" }
-proc-macro2 = { version = "1.0.107", git = "https://github.com/strict-rs/strict-proc-macro.git", branch = "master" }
 
 [patch."https://github.com/strict-rs/rustfmt"]
 rustfmt-config_proc_macro = { path = "config_proc_macro" }
