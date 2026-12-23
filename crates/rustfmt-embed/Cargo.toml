@@ -1,6 +1,7 @@
 [package]
 name = "rustfmt-embed"
 description = "In-process Cargo-aware Rust formatting"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
