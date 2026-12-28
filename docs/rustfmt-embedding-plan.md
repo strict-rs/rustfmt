@@ -20,7 +20,7 @@ Add `crates/rustfmt-embed` to the fork’s `upgrade` workspace. The embedding ho
 - Characterize the existing CLI, then compare CLI and library against real fixtures for workspace-root and member invocations, repeated `-p`, external path dependencies, mixed editions, modules, and per-file configuration. Observe selected files, resulting bytes, stdout, stderr, and status.
 - Exercise clean and dirty checks, write mode, JSON, help and version outside a workspace, invalid arguments, missing packages, parse errors, and writer failures. Check that check mode preserves input bytes and that later failures preserve earlier results.
 - Run a direct consumer executable against two invocation roots in one process. Check independent paths and output, stable host working directory, and successful embedding with `RUSTFMT` pointing to a missing executable. Trace a run to verify that discovery launches `cargo metadata` and formatting runs in the host.
-- Run `just fmt`, `just check`, `just lint`, and `just test-all`, plus Cargo-fmt’s existing `RUSTFMT_CI=1` transport tests. Run the linked consumer executable directly with the matching compiler runtime library available.
+- Run `just fmt`, `just check`, `just lint stask`, and `RUSTFMT_CI=1 just test-all`. The transport tests select the response-file threshold when Cargo compiles the standalone frontend. Run the linked consumer executable directly with the matching compiler runtime library available.
 
 ## Source references
 

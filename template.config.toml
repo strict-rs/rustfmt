@@ -1,4 +1,4 @@
-schema-version = "0.4.0"
+schema-version = "0.4.5"
 
 [template]
 id = "rust-template"
@@ -8,6 +8,16 @@ kind = "git"
 url = "https://github.com/takumi-earth/rust-template.git"
 branch = "main"
 
+[guidance]
+regenerate = true
+
 [repository]
 stage = "upgrade"
-dependency-resolution = "registry"
+
+[[interaction.rules]]
+selector = { surface = "cargo-dependency-source", package = "tracing" }
+behavior = "preserve-native"
+
+[[interaction.rules]]
+selector = { surface = "cargo-dependency-source", package = "tracing-subscriber" }
+behavior = "preserve-native"

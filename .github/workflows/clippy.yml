@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+  CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
+
 jobs:
   check_clippy_configs:
     runs-on: ubuntu-latest
@@ -20,7 +24,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > rustup-init.sh
           sh rustup-init.sh -y --default-toolchain none
       - name: Check clippy configs all match
-        run: cargo run --locked --manifest-path ci/Cargo.toml -- clippy-config-check
+        run: cargo run --manifest-path ci/Cargo.toml -- clippy-config-check
 
 
   run_clippy:
@@ -44,7 +48,7 @@ jobs:
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > rustup-init.sh
           sh rustup-init.sh -y --default-toolchain none
       - name: clippy
-        run: cargo clippy --locked --manifest-path "${MATRIX_PACKAGE}/Cargo.toml"
+        run: cargo clippy --manifest-path "${MATRIX_PACKAGE}/Cargo.toml"
         env:
           MATRIX_PACKAGE: ${{ matrix.package }}
 

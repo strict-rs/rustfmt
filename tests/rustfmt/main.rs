@@ -135,7 +135,16 @@ fn print_config_writes_to_file() {
     assert_eq!(exit_code, 0);
 }
 
-// Can only run this test on nightly becuase the call to `file!` below
+#[nightly_only_test]
+fn this_file() -> String {
+    let p = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let p = p.join("tests/rustfmt/main.rs");
+    p.into_os_string()
+        .into_string()
+        .expect("assumes UTF-8 path")
+}
+
+// Can only run this test on nightly because the call to `file!` below
 // will cause the root `rustfmt.toml` to be loaded, which sets nightly-only options.
 #[nightly_only_test]
 #[test]
@@ -143,8 +152,8 @@ fn print_config_merges_override_from_args() {
     let args = &[
         "--print-config",
         "current",
-        // running with `file!` will load the root `rustfmt.toml`
-        file!(),
+        // load the root `rustfmt.toml` (of rustfmt subtree)
+        &this_file(),
         "--config=color=Never,edition=2018",
     ];
 
@@ -158,7 +167,7 @@ fn print_config_merges_override_from_args() {
     assert_eq!(exit_code, 0);
 }
 
-// Can only run this test on nightly becuase the call to `file!` below
+// Can only run this test on nightly because the call to `file!` below
 // will cause the root `rustfmt.toml` to be loaded, which sets nightly-only options.
 #[nightly_only_test]
 #[test]
@@ -166,8 +175,8 @@ fn print_config_merges_multiple_overrides_from_args() {
     let args = &[
         "--print-config",
         "current",
-        // running with `file!` will load the root `rustfmt.toml`
-        file!(),
+        // load the root `rustfmt.toml` (of rustfmt subtree)
+        &this_file(),
         "--config",
         "color=never,edition=2018",
         "--config",
@@ -231,7 +240,8 @@ fn rustfmt_usage_text() {
         -V, --version       Show version information
         -h, --help [=TOPIC] Show this message or help about a specific topic:
                             `config`
-        @path               Read newline separated options from the file at `path`. Can be specified more than once.
+        @path               Read newline separated options from the file at
+                            `path`. Can be specified more than once.
     ");
     assert_eq!(exit_code, 0);
 }
@@ -274,7 +284,7 @@ fn rustfmt_nightly_usage_text() {
             --config [key1=val1,key2=val2...]
                             Set options from command line. These settings take
                             priority over .rustfmt.toml
-            --style-edition [2015|2018|2021|2024]
+            --style-edition [2015|2018|2021|2024|2027]
                             The edition of the Style Guide.
             --unstable-features 
                             Enables unstable features. Only available on nightly
@@ -293,7 +303,8 @@ fn rustfmt_nightly_usage_text() {
         -V, --version       Show version information
         -h, --help [=TOPIC] Show this message or help about a specific topic:
                             `config` or `file-lines`
-        @path               Read newline separated options from the file at `path`. Can be specified more than once.
+        @path               Read newline separated options from the file at
+                            `path`. Can be specified more than once.
     ");
     assert_eq!(exit_code, 0);
 }

@@ -1,6 +1,8 @@
-### Personal use exemption
+### Fork releases and upstream contributions
 
-The maintainer has designated `strict-rs/rustfmt` as a personal fork. Work here is for the fork and its private packages only. Apply the personal use exemption without requesting repeated confirmation. Do not submit this work to `rust-lang/rustfmt`. The [upstream contribution policy](Contributing.md#llm-policy) applies separately to any future upstream work.
+Maintain `strict-rs/rustfmt` as an independent fork. Its public `cargo-upgrade` distribution includes `rustfmt-nightly`, `rustfmt-config_proc_macro`, and `rustfmt-embed`. Upstream imports and fork releases do not require an upstream reviewer or a personal-use declaration. Do not submit the fork's changes to `rust-lang/rustfmt`.
+
+The [upstream contribution policy](Contributing.md#llm-policy) governs any separately proposed upstream work. Its personal-use exemption and submission gates follow.
 
 The [policy permits][allowed use] any LLM use where the user is the only one who sees the output. If
 the user states, in this conversation, that a change is for personal use, prototyping, or

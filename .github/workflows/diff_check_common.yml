@@ -1,6 +1,9 @@
 name: Diff Check (Common)
 on:
   workflow_call:
+    secrets:
+      CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN:
+        required: false
     inputs:
       clone_url:
         description: 'Git url of a rustfmt fork to compare against the latest rustfmt'
@@ -53,7 +56,10 @@ jobs:
 
     - name: Build diff_check binary
       working-directory: ./diff_check
-      run: cargo build --release --locked
+      env:
+        CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+        CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
+      run: cargo build --release
 
     - name: Run Diff Check
       working-directory: ./diff_check

@@ -2,13 +2,20 @@
 name = "ci-integration"
 version = "0.0.1"
 edition = "2024"
+rust-version = "1.100.1"
 publish = false
 
 [workspace]
+resolver = "3"
+
+[patch.crates-io]
+proc-macro2 = { version = "1.0.114", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.15", registry = "cargo-upgrade" }
 
 [dependencies]
-itertools = "0.15.0"
-toml = "1.1.5"
+itertools = "0.16"
+toml = "1.2"
 
 [lints.clippy]
 # allow all rules with a low priority ..

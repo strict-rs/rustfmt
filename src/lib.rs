@@ -621,6 +621,30 @@ mod unit_tests {
     use super::*;
 
     #[test]
+    fn internal_view_projection_preserves_fields_and_formats_neighboring_code()
+    -> Result<(), Option<FormattedSnippet>> {
+        let mut config = Config::default();
+        config.set().edition(Edition::Edition2024);
+        let projection = "let view = k#view_projection(value.{first, /* keep */ second});";
+        let input = format!("{projection}\nlet next=1+2;");
+        let expected = format!("{projection}\nlet next = 1 + 2;");
+        match format_code_block(&input, &config, false) {
+            Some(output) if output.snippet == expected => Ok(()),
+            observed => Err(observed),
+        }
+    }
+
+    #[test]
+    fn invalid_view_projection_does_not_format_as_a_field_access() -> Result<(), FormattedSnippet> {
+        let mut config = Config::default();
+        config.set().edition(Edition::Edition2024);
+        match format_code_block("let view = k#view_projection(value.field);", &config, false) {
+            None => Ok(()),
+            Some(output) => Err(output),
+        }
+    }
+
+    #[test]
     fn test_no_panic_on_format_snippet_and_format_code_block() {
         // `format_snippet()` and `format_code_block()` should not panic
         // even when we cannot parse the given snippet.

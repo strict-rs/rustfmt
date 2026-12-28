@@ -1,7 +1,6 @@
 ## LLM usage policy
 
-Follow the Rust project's [LLM usage policy] and this repository's copy [Contributing | LLM usage
-policy]. It applies to all LLM-generated content even if a human later edits it.
+The following contribution rules apply to submissions to `rust-lang/rustfmt`. Follow the Rust project's [LLM usage policy] and [Contributing | LLM usage policy] for those submissions, including content later edited by a human.
 
 The agent MUST NOT autonomously file issues, PRs, discussions and comments on behalf of the user.
 

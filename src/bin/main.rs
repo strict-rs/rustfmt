@@ -1,3 +1,10 @@
+// Suppress jemalloc target feature warnings from `linker_messages`. Prebuilt jemalloc from
+// rust-lang/rust CI uses older Apple clang toolchain that makes use of target features that were
+// renamed in newer LLVM (in the case of local Apple clang).
+#![cfg_attr(
+    all(target_os = "macos", target_arch = "aarch64"),
+    allow(linker_messages)
+)]
 #![feature(rustc_private)]
 
 extern crate rustc_driver;
@@ -9,6 +16,9 @@ use std::process::ExitCode;
 use rustfmt_nightly::driver::{self, DriverIo};
 
 const BUG_REPORT_URL: &str = "https://github.com/rust-lang/rustfmt/issues/new?labels=bug";
+
+// Override the C allocator in the same way that the `rustc` binary would do.
+rustc_driver::override_c_allocator_in_binary!();
 
 fn main() -> ExitCode {
     rustc_driver::install_ice_hook(BUG_REPORT_URL, |_| ());

@@ -73,9 +73,11 @@ jobs:
     # Run build
     - name: Build and Test
       env:
+        CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+        CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
         RUSTFLAGS: -D warnings
         CARGO_UNSTABLE_BUILD_DIR_NEW_LAYOUT: true
-      run: cargo run --locked --manifest-path ci/Cargo.toml build-and-test
+      run: cargo run --manifest-path ci/Cargo.toml build-and-test
 
   test-conclusion:
     name: "test conclusion"

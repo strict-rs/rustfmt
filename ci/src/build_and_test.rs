@@ -3,8 +3,8 @@ use crate::common::run_command_with_env;
 use std::collections::HashMap;
 
 fn run_tests_in_dir(env: &HashMap<&str, &str>, dir: &str) -> Result<(), String> {
-    run_command_with_env("cargo", &["build", "--locked"], dir, &env)?;
-    run_command_with_env("cargo", &["test", "--locked"], dir, &env)
+    run_command_with_env("cargo", &["build"], dir, &env)?;
+    run_command_with_env("cargo", &["test"], dir, &env)
 }
 
 pub fn runner() -> Result<(), String> {
@@ -34,15 +34,15 @@ pub fn runner() -> Result<(), String> {
     // Build and test main crate
     let options: &[&str] =
         if std::env::var("CFG_RELEASE_CHANNEL").is_ok_and(|value| value == "nightly") {
-            &["build", "--locked", "--all-features"]
+            &["build", "--all-features"]
         } else {
-            &["build", "--locked"]
+            &["build"]
         };
     run_command_with_env("cargo", options, ".", &env)?;
-    run_command_with_env("cargo", &["test", "--locked"], ".", &env)?;
+    run_command_with_env("cargo", &["test"], ".", &env)?;
 
-    // Build and test config_proc_macro
     run_tests_in_dir(&env, "config_proc_macro")?;
+    run_tests_in_dir(&env, "crates/rustfmt-embed")?;
     run_tests_in_dir(&env, "diff_check")?;
 
     Ok(())

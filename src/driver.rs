@@ -135,11 +135,18 @@ fn make_opts() -> Options {
         "Set options from command line. These settings take priority over .rustfmt.toml",
         "[key1=val1,key2=val2...]",
     );
+
+    // TODO: update this when style edition 2027 is stabilized.
+    let style_edition_values = if is_nightly {
+        "[2015|2018|2021|2024|2027]"
+    } else {
+        "[2015|2018|2021|2024]"
+    };
     opts.optopt(
         "",
         "style-edition",
         "The edition of the Style Guide.",
-        "[2015|2018|2021|2024]",
+        style_edition_values,
     );
 
     if is_nightly {
@@ -572,8 +579,8 @@ fn print_usage(output: &mut dyn Write, opts: &Options) -> io::Result<()> {
     write!(output, "{usage}")?;
     writeln!(
         output,
-        "    @path               Read newline separated options from the file at `path`. \
-        Can be specified more than once."
+        "    @path               Read newline separated options from the file at
+                        `path`. Can be specified more than once."
     )
 }
 

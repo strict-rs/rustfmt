@@ -69,6 +69,14 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > rustup-init.sh
         sh rustup-init.sh -y --default-toolchain none
 
+    - name: Fetch formatter and driver dependencies
+      env:
+        CARGO_REGISTRY_GLOBAL_CREDENTIAL_PROVIDERS: cargo:token
+        CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
+      run: |
+        cargo fetch
+        cargo fetch --manifest-path ci/Cargo.toml
+
     - name: run integration tests
       env:
         TARGET: x86_64-unknown-linux-gnu

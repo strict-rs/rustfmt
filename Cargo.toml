@@ -92,14 +92,15 @@ unconditional_recursion = "deny"
 
 [workspace]
 members = ["./", "config_proc_macro", "crates/rustfmt-embed"]
+exclude = ["ci", "diff_check", "stask"]
 resolver = "3"
 
 [workspace.package]
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/strict-rs/rustfmt"
-version = "1.12.2"
+version = "1.14.0"
 edition = "2024"
-publish = ["strict"]
+publish = ["cargo-upgrade"]
 rust-version = "1.100.1"
 
 [workspace.dependencies]
@@ -113,26 +114,38 @@ diff = "0.1"
 dirs = "7.0"
 getopts = "0.2"
 ignore = "0.4"
-indoc = "2.0.8"
+indoc = "2.0.9"
 insta = { version = "1.49.0", features = ["filters"] }
-itertools = "0.15"
-proc-macro2 = { version = "1", features = ["span-locations"] }
-quote = "1.0"
+itertools = "0.16"
+proc-macro2 = { version = "1.0.111", registry = "cargo-upgrade", features = ["span-locations"] }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
 regex = "1.13"
-rustfmt-config_proc_macro = { version = "=0.6.1", path = "config_proc_macro", registry = "strict" }
-rustfmt-embed = { version = "=1.12.2", path = "crates/rustfmt-embed", registry = "strict" }
-rustfmt-nightly = { version = "=1.12.2", path = ".", registry = "strict" }
+rustfmt-config_proc_macro = { version = "=0.6.2", path = "config_proc_macro", registry = "cargo-upgrade" }
+rustfmt-embed = { version = "=1.14.0", path = "crates/rustfmt-embed", registry = "cargo-upgrade" }
+rustfmt-nightly = { version = "=1.14.0", path = ".", registry = "cargo-upgrade" }
 semver = "1.0.28"
-serde = { version = "1.0.228", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
-syn = { version = "3", default-features = false, features = ["full", "parsing", "proc-macro", "printing"] }
+syn = { version = "3.0.13", registry = "cargo-upgrade", default-features = false, features = ["full", "parsing", "proc-macro", "printing"] }
 tempfile = "3.27.0"
 term = "1.2"
-thiserror = "2.0.21"
+thiserror = { version = "2.1.2", registry = "cargo-upgrade" }
 toml = "1.2"
-tracing = { version = "0.1.44", default-features = false, features = ["std", "attributes"] }
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing = { version = "0.1.45", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 tracing-tree = "0.4.1"
-unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
-unicode-segmentation = "1.13"
+unicode-properties = { version = "0.1.10", registry = "cargo-upgrade", default-features = false, features = ["general-category"] }
+unicode-segmentation = "1.14"
 unicode-width = "0.2"
+
+[patch.crates-io]
+proc-macro2 = { version = "1.0.114", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.15", registry = "cargo-upgrade" }
+thiserror = { version = "2.1.4", registry = "cargo-upgrade" }
+tracing = { version = "0.1.47", registry = "cargo-upgrade" }
+tracing-attributes = { version = "0.1.33", registry = "cargo-upgrade" }
+tracing-core = { version = "0.1.38", registry = "cargo-upgrade" }
+tracing-log = { version = "0.2.2", registry = "cargo-upgrade" }
+tracing-subscriber = { version = "0.3.27", registry = "cargo-upgrade" }
+unicode-properties = { version = "0.1.10", registry = "cargo-upgrade" }

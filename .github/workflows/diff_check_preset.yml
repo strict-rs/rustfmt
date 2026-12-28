@@ -40,7 +40,9 @@ jobs:
       matrix:
         language_edition: ['2021', '2024']
         style_edition: ['2021', '2024']
-    uses: $/.github/workflows/diff_check_common.yml
+    uses: ./.github/workflows/diff_check_common.yml
+    secrets:
+      CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
     with:
       clone_url: ${{ inputs.clone_url }}
       branch_name: ${{ inputs.branch_name }}

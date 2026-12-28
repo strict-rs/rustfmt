@@ -47,7 +47,9 @@ permissions:
 jobs:
   diff_check:
     name: "Diff Check {Edition ${{ inputs.language_edition }}, Style Edition ${{ inputs.style_edition }}}"
-    uses: $/.github/workflows/diff_check_common.yml
+    uses: ./.github/workflows/diff_check_common.yml
+    secrets:
+      CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN: ${{ secrets.CARGO_REGISTRIES_CARGO_UPGRADE_TOKEN }}
     with:
       clone_url: ${{ inputs.clone_url }}
       branch_name: ${{ inputs.branch_name }}

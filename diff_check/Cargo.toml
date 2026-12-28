@@ -1,14 +1,27 @@
 [package]
 name = "diff_check"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[workspace]
+resolver = "3"
+
+[patch.crates-io]
+proc-macro2 = { version = "1.0.114", registry = "cargo-upgrade" }
+quote = { version = "1.0.50", registry = "cargo-upgrade" }
+syn = { version = "3.0.15", registry = "cargo-upgrade" }
+tracing = { version = "0.1.47", registry = "cargo-upgrade" }
+tracing-attributes = { version = "0.1.33", registry = "cargo-upgrade" }
+tracing-core = { version = "0.1.38", registry = "cargo-upgrade" }
+tracing-log = { version = "0.2.2", registry = "cargo-upgrade" }
+tracing-subscriber = { version = "0.3.27", registry = "cargo-upgrade" }
 
 [dependencies]
 clap = { version = "4.4.2", features = ["derive"] }
-tracing = "0.1.37"
-tracing-subscriber = { version = "0.3.17", features = ["env-filter"] }
+tracing = { version = "0.1.47", registry = "cargo-upgrade" }
+tracing-subscriber = { version = "0.3.25", registry = "cargo-upgrade", features = ["env-filter"] }
 tempfile = "3"
 walkdir = "2.5.0"
 diffy = "0.5.0"

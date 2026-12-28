@@ -1,69 +1,17 @@
-# Clippy thresholds and disallowed-lists. Lint levels themselves live in
-# `[workspace.lints.clippy]` in Cargo.toml. For the full reference of every
-# configurable key, see `template-clippy.toml`.
-#
-# No `msrv` pin: this template tracks rolling stable. Clippy defaults to the
-# active toolchain's feature set, which is what we want.
-
-# ── Quality-of-life gates ───────────────────────────────────────────────────
-avoid-breaking-exported-api      = false
-allow-unwrap-in-tests            = false
-allow-expect-in-tests            = false
-allow-panic-in-tests             = false
 allow-dbg-in-tests               = false
-allow-print-in-tests             = false
+allow-expect-in-tests            = false
 allow-indexing-slicing-in-tests  = false
+allow-panic-in-tests             = false
+allow-print-in-tests             = false
+allow-unwrap-in-tests            = false
 allow-useless-vec-in-tests       = false
-
-# The strict parser stack has moved to `syn` 3, while platform and proc-macro
-# transitive dependencies still legitimately carry `syn` 2. `strict-windows`
-# intentionally consumes the current `windows-rs` source while published
-# platform dependencies still require their older `windows-*` release lines.
-# Keep these narrow duplicates explicit until those external lines converge.
-allowed-duplicate-crates = [
-    "syn",
-    "windows-link",
-    "windows-sys",
-]
-
-# ── Complexity / size thresholds ────────────────────────────────────────────
-cognitive-complexity-threshold   = 20
-excessive-nesting-threshold      = 4       # mirrors tsconfig max-depth
-too-many-arguments-threshold     = 7
-too-many-lines-threshold         = 90
-type-complexity-threshold        = 160
-enum-variant-size-threshold      = 200
-enum-variant-name-threshold      = 3
-large-error-threshold            = 128
-pass-by-value-size-limit         = 16
-single-char-binding-names-threshold = 3
-trivial-copy-size-limit          = 16
-verbose-bit-mask-threshold       = 1
-array-size-threshold             = 512000
-stack-size-threshold             = 512000
-future-size-threshold            = 8192
-literal-representation-threshold = 10
-max-fn-params-bools              = 2
-max-struct-bools                 = 2
-max-include-file-size            = 1000000
-max-suggested-slice-pattern-length = 3
-max-trait-bounds                 = 3
-vec-box-size-threshold           = 4096
-unnecessary-box-size             = 128
-
 # ── Name allow-list (matches tsconfig ALLOWED_SHORT_NAMES philosophy) ──────
 allowed-idents-below-min-chars = [
     "x", "y", "z", "i", "j", "n", "f",
 ]
-
-# ── Doc identifier allow-list (extends, does NOT replace, clippy defaults) ──
-# `clippy::doc_markdown` (active via the `pedantic` deny floor) flags
-# un-backticked identifiers in docs. The `..` token splices in clippy's built-in
-# list (GitHub, OAuth, WebGL, …); to allow a project-specific ident, prepend it
-# before `..`, e.g. `["MyProduct", ".."]`. As written this only restates the
-# defaults — an explicit, documented extension point rather than a behavior change.
-doc-valid-idents = [".."]
-
+array-size-threshold             = 512000
+# ── Quality-of-life gates ───────────────────────────────────────────────────
+avoid-breaking-exported-api      = false
 # ── Async suspension hazards ────────────────────────────────────────────────
 # Extend `await_holding_invalid_type` to the sync guard types we most want to
 # drop before `.await`.
@@ -75,15 +23,8 @@ await-holding-invalid-types = [
     "parking_lot::RwLockWriteGuard",
     "parking_lot::MappedRwLockWriteGuard",
 ]
-
-# ── Blocked placeholder names (bad variable names that AI agents love) ─────
-disallowed-names = [
-    "foo", "bar", "baz", "tmp", "temp",
-    "data", "val", "thing", "stuff", "date",
-    "todo", "fixme", "xxx", "test", "qux",
-    "info", "value", "item", "price", "amount",
-]
-
+# ── Complexity / size thresholds ────────────────────────────────────────────
+cognitive-complexity-threshold   = 20
 # ── Disallowed macros (debug artifacts, stubs, ad-hoc error construction) ──
 # Ad-hoc error construction macros from `anyhow` are blocked workspace-wide;
 # boundary crates (bin, stask) opt in via per-crate `[lints.clippy]` overrides.
@@ -125,7 +66,6 @@ disallowed-macros = [
     # snapbox's Result-based `Assert::try_eq`; the macro front door panics.
     { path = "snapbox::assert_data_eq",                  reason = "panicking snapshot harness; use strict_test_support::ensure_snapshot" },
 ]
-
 # ── Disallowed methods (ad-hoc error construction + easy-to-misuse std items) ─
 disallowed-methods = [
     { path = "std::mem::forget",        reason = "leaks resources; use drop or ManuallyDrop" },
@@ -189,7 +129,13 @@ disallowed-methods = [
     # (deny) in Cargo.toml — no disallowed-methods entry is needed or works for
     # the `[]` operator (it does not catch the Index::index desugar).
 ]
-
+# ── Blocked placeholder names (bad variable names that AI agents love) ─────
+disallowed-names = [
+    "foo", "bar", "baz", "tmp", "temp",
+    "data", "val", "thing", "stuff", "date",
+    "todo", "fixme", "xxx", "test", "qux",
+    "info", "value", "item", "price", "amount",
+]
 # ── Disallowed types (no type-erased or ad-hoc error wrappers in libraries) ─
 disallowed-types = [
     { path = "anyhow::Error",      reason = "typed errors only; anyhow is permitted only at bin/stask boundary points" },
@@ -198,3 +144,32 @@ disallowed-types = [
     { path = "std::sync::RwLock",  reason = "prefer parking_lot in sync code; use async-aware primitives or redesign shared state in async code" },
     { path = "std::sync::Condvar", reason = "prefer parking_lot in sync code; use async-aware signaling in async code" },
 ]
+# ── Doc identifier allow-list (extends, does NOT replace, clippy defaults) ──
+# `clippy::doc_markdown` (active via the `pedantic` deny floor) flags
+# un-backticked identifiers in docs. The `..` token splices in clippy's built-in
+# list (GitHub, OAuth, WebGL, …); to allow a project-specific ident, prepend it
+# before `..`, e.g. `["MyProduct", ".."]`. As written this only restates the
+# defaults — an explicit, documented extension point rather than a behavior change.
+doc-valid-idents = [".."]
+enum-variant-name-threshold      = 3
+enum-variant-size-threshold      = 200
+excessive-nesting-threshold      = 4       # mirrors tsconfig max-depth
+future-size-threshold            = 8192
+large-error-threshold            = 128
+literal-representation-threshold = 10
+max-fn-params-bools              = 2
+max-include-file-size            = 1000000
+max-struct-bools                 = 2
+max-suggested-slice-pattern-length = 3
+max-trait-bounds                 = 3
+pass-by-value-size-limit         = 16
+single-char-binding-names-threshold = 3
+stack-size-threshold             = 512000
+too-many-arguments-threshold     = 7
+too-many-lines-threshold         = 90
+trivial-copy-size-limit          = 16
+type-complexity-threshold        = 160
+unnecessary-box-size             = 128
+vec-box-size-threshold           = 4096
+verbose-bit-mask-threshold       = 1
+allowed-duplicate-crates = ["lock_api", "parking_lot", "parking_lot_core", "redox_syscall", "syn", "windows-link", "windows-sys"]
